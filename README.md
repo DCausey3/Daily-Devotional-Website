@@ -6,7 +6,7 @@ Next.js app intended for deployment on Vercel. Supabase provides admin authentic
 
 1. Install dependencies with `npm install`.
 2. Create a Supabase project and copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project settings.
-3. Configure email delivery in `.env.local`: set `RESEND_API_KEY`, set `RESEND_FROM_EMAIL` to an address on a verified Resend domain, set `MAILING_ADDRESS` to the ministry's valid postal mailing address, set `NEXT_PUBLIC_SITE_URL` to the public site URL, and set `SUPABASE_SECRET_KEY` to the project secret key. Keep secret keys server-only; never prefix them with `NEXT_PUBLIC_`.
+3. Configure email delivery in `.env.local`: set `RESEND_API_KEY`, set `RESEND_FROM_EMAIL` to an address on a verified Resend domain, set `RESEND_ALERT_TO` to the inbox that should receive private prayer-request alerts, set `MAILING_ADDRESS` to the ministry's valid postal mailing address, set `NEXT_PUBLIC_SITE_URL` to the public site URL, and set `SUPABASE_SECRET_KEY` to the project secret key. Keep secret keys server-only; never prefix them with `NEXT_PUBLIC_`.
 4. Apply all SQL files in `supabase/migrations/` in filename order in the Supabase SQL Editor. The email delivery, admin dashboard, and subscriber opt-out migrations must be applied before using those features.
 5. Create the admin account in Supabase Authentication, then authorize it by running this in the SQL Editor, replacing the email:
 

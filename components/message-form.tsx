@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Check, Send } from "lucide-react";
 import { submitContact, submitPrayerRequest } from "@/app/actions";
 import type { FormState } from "@/lib/form-state";
@@ -10,10 +10,19 @@ const initialState: FormState = { message: "", success: false };
 export default function MessageForm({ kind }: { kind: "contact" | "prayer" }) {
   const actionFunction = kind === "contact" ? submitContact : submitPrayerRequest;
   const [state, action, pending] = useActionState(actionFunction, initialState);
+  const [wantsCall, setWantsCall] = useState(false);
   const isPrayer = kind === "prayer";
 
+  useEffect(() => {
+    if (state.success) {
+      const form = document.querySelector<HTMLFormElement>(`form[data-message-kind="${kind}"]`);
+      form?.reset();
+      setWantsCall(false);
+    }
+  }, [kind, state.success]);
+
   return (
-    <form action={action} className="admin-card space-y-5">
+    <form data-message-kind={kind} action={action} className="admin-card space-y-5">
       <label className="form-label">
         Name {isPrayer && <span className="font-normal text-[#77827c]">(optional)</span>}
         <input
@@ -35,6 +44,43 @@ export default function MessageForm({ kind }: { kind: "contact" | "prayer" }) {
           className="field mt-2"
         />
       </label>
+      {isPrayer && (
+        <>
+          <label className="form-label">
+            Phone number <span className="font-normal text-[#77827c]">(optional)</span>
+            <input
+              name="phone"
+              type="tel"
+              maxLength={32}
+              autoComplete="tel"
+              required={wantsCall}
+              className="field mt-2"
+              placeholder="(555) 555-5555"
+            />
+          </label>
+          <label className="flex items-start gap-2 text-sm text-[#59645e]">
+            <input
+              name="wants_call"
+              type="checkbox"
+              className="mt-1 accent-[#173b35]"
+              checked={wantsCall}
+              onChange={(event) => setWantsCall(event.target.checked)}
+            />
+            <span>I would like Pastor K to call me.</span>
+          </label>
+          {wantsCall && (
+            <label className="form-label">
+              Best time to call
+              <input
+                name="best_time_to_call"
+                maxLength={120}
+                className="field mt-2"
+                placeholder="Example: Weekdays after 5 PM"
+              />
+            </label>
+          )}
+        </>
+      )}
       <label className="form-label">
         {isPrayer ? "Prayer request" : "Message"}
         <textarea

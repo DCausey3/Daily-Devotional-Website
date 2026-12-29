@@ -12,6 +12,11 @@ const fields = [
   ["excerpt", "Short summary", 500, 3],
   ["body", "Devotional", 30000, 14],
   ["prayer", "Closing prayer (optional)", 3000, 3],
+  ["bible_translation", "Bible translation", 40, 1],
+  ["before_read", "Before you read", 1500, 3],
+  ["take_with_you", "Take it with you", 1500, 3],
+  ["reflection_question", "Reflect on this", 1000, 3],
+  ["passage_url", "Full passage link", 500, 1],
 ] as const;
 
 export default async function EditDevotional({ params }: { params: Promise<{ id: string }> }) {

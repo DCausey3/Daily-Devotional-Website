@@ -33,11 +33,11 @@
     position: relative;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #43554e;
+    color: rgba(255, 250, 240, 0.82);
     transition: color 0.2s ease;
   }
   .nav-link:hover {
-    color: #a47c24;
+    color: #d7b66b;
   }
   .btn-primary,
   .btn-gold,

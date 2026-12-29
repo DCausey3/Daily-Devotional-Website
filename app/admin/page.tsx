@@ -4,6 +4,7 @@ import DevotionalForm from "@/components/devotional-form";
 import DevotionalDeliveryPanel from "@/components/devotional-delivery-panel";
 import SubscriberManager from "@/components/subscriber-manager";
 import { signOut } from "@/app/actions";
+import { markPrayerRequestRead } from "./actions";
 import { requireAdmin } from "@/lib/auth";
 import type {
   Devotional,
@@ -36,6 +37,10 @@ export default async function AdminPage() {
     email: string | null;
     message: string;
     created_at: string;
+    phone: string | null;
+    wants_call: boolean;
+    best_time_to_call: string | null;
+    read_at: string | null;
   }[];
 
   if (localPreview) {
@@ -128,6 +133,7 @@ export default async function AdminPage() {
   const failedEmails = emailDeliveries.filter((delivery) => delivery.status === "failed").length;
   const openEvents = emailEvents.filter((event) => event.event_type === "opened").length;
   const clickEvents = emailEvents.filter((event) => event.event_type === "clicked").length;
+  const unreadPrayerRequests = prayerRequests.filter((request) => !request.read_at).length;
 
   return (
     <main className="min-h-screen bg-[#f4f2eb]">
@@ -138,6 +144,11 @@ export default async function AdminPage() {
             <h1 className="mt-1 font-serif text-3xl text-[#173b35]">Admin dashboard</h1>
           </div>
           <div className="flex items-center gap-4">
+            {unreadPrayerRequests > 0 && (
+              <span className="rounded-full bg-[#e7b85c] px-3 py-1 text-xs font-bold text-[#173b35]">
+                {unreadPrayerRequests} new
+              </span>
+            )}
             {localPreview && (
               <span className="rounded-full bg-[#f0e5c7] px-3 py-1 text-xs font-bold text-[#795d20]">
                 Local preview
@@ -274,6 +285,11 @@ export default async function AdminPage() {
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {prayerRequests.map((request) => (
               <article key={request.id} className="admin-card">
+                {!request.read_at && (
+                  <span className="mb-3 inline-block rounded-full bg-[#e7b85c] px-2 py-1 text-[10px] font-bold uppercase text-[#173b35]">
+                    New
+                  </span>
+                )}
                 <p className="text-xs text-[#8c958f]">
                   {new Date(request.created_at).toLocaleString("en-US", { timeZone: "America/Chicago" })}
                 </p>
@@ -284,6 +300,20 @@ export default async function AdminPage() {
                 <p className="mt-3 whitespace-pre-wrap leading-6 text-[#59645e]">
                   {request.message}
                 </p>
+                {request.phone && (
+                  <p className="mt-4 text-sm text-[#405951]">
+                    <a className="font-bold underline" href={`tel:${request.phone.replace(/[^\d+]/g, "")}`}>
+                      Call {request.phone}
+                    </a>
+                    {request.wants_call ? " · Would like a call" : ""}
+                    {request.best_time_to_call && ` · Best time: ${request.best_time_to_call}`}
+                  </p>
+                )}
+                {!request.read_at && (
+                  <form action={markPrayerRequestRead.bind(null, request.id)} className="mt-4">
+                    <button className="btn-secondary text-xs">Mark read</button>
+                  </form>
+                )}
               </article>
             ))}
             {!prayerRequests.length && (

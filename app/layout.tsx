@@ -5,8 +5,8 @@ export const metadata: Metadata = {
   title: "Pastor K | Daily Devotionals",
   description: "Daily encouragement to help you slow down, hear God clearly, and walk faithfully.",
   icons: {
-    icon: "/1795133283446.png",
-    apple: "/1795133283446.png",
+    icon: "/pastor-k-emblem.png",
+    apple: "/pastor-k-emblem.png",
   },
 };
 

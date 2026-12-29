@@ -29,6 +29,12 @@ type DevotionalInput = {
   excerpt: string;
   body: string;
   prayer: string;
+  photo_alt: string;
+  bible_translation: string;
+  before_read: string;
+  take_with_you: string;
+  reflection_question: string;
+  passage_url: string;
 };
 
 function readDevotionalInput(formData: FormData): DevotionalInput {
@@ -39,6 +45,12 @@ function readDevotionalInput(formData: FormData): DevotionalInput {
     excerpt: value(formData, "excerpt"),
     body: value(formData, "body"),
     prayer: value(formData, "prayer"),
+    photo_alt: value(formData, "photo_alt"),
+    bible_translation: value(formData, "bible_translation"),
+    before_read: value(formData, "before_read"),
+    take_with_you: value(formData, "take_with_you"),
+    reflection_question: value(formData, "reflection_question"),
+    passage_url: value(formData, "passage_url"),
   };
 }
 
@@ -261,11 +273,17 @@ export async function submitPrayerRequest(
 ): Promise<FormState> {
   const name = value(formData, "name");
   const email = value(formData, "email").toLowerCase();
+  const phone = value(formData, "phone");
+  const wantsCall = formData.get("wants_call") === "on";
+  const bestTimeToCall = value(formData, "best_time_to_call");
   const message = value(formData, "message");
 
   if (
     name.length > 100 ||
     email.length > 254 ||
+    phone.length > 32 ||
+    (wantsCall && phone.length === 0) ||
+    bestTimeToCall.length > 120 ||
     (email !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
     message.length < 5 ||
     message.length > 5000
@@ -284,9 +302,29 @@ export async function submitPrayerRequest(
   const { error } = await supabase.from("prayer_requests").insert({
     name: name || null,
     email: email || null,
+    phone: phone || null,
+    wants_call: wantsCall,
+    best_time_to_call: wantsCall ? bestTimeToCall || null : null,
     message,
   });
   if (error) throw new Error(`Could not save your prayer request: ${error.message}`);
+
+  const resendApiKey = process.env.RESEND_API_KEY;
+  const resendFrom = process.env.RESEND_FROM_EMAIL;
+  const alertTo = process.env.RESEND_ALERT_TO;
+  if (resendApiKey && resendFrom && alertTo) {
+    try {
+      await new Resend(resendApiKey).emails.send({
+        from: resendFrom,
+        to: alertTo,
+        subject: "New prayer request",
+        html: `<p>A new prayer request has arrived.</p><p><a href="${escapeHtml(new URL("/admin", getSiteUrl()).toString())}">Open the admin dashboard</a></p>`,
+        text: `A new prayer request has arrived.\nOpen the admin dashboard: ${new URL("/admin", getSiteUrl()).toString()}`,
+      });
+    } catch (error) {
+      console.error("Could not send prayer request alert:", error);
+    }
+  }
 
   revalidatePath("/admin");
   return { success: true, message: "Your prayer request has been received with care." };
@@ -346,11 +384,35 @@ export async function publishDevotional(
 
   const intent = value(formData, "intent");
   const draft = intent === "draft";
+  let photoUrl: string | null = null;
+  const photo = formData.get("photo");
+  if (photo instanceof File && photo.size > 0) {
+    if (photo.size > 5 * 1024 * 1024) {
+      return { success: false, message: "The photo is larger than 5 MB. Choose a smaller image." };
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
+      return { success: false, message: "Choose a JPG, PNG, or WebP photo." };
+    }
+    const extension = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+    const path = `devotional-${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage
+      .from("devotional-photos")
+      .upload(path, photo, { contentType: photo.type, upsert: false });
+    if (uploadError) throw new Error(`Could not upload the devotional photo: ${uploadError.message}`);
+    photoUrl = supabase.storage.from("devotional-photos").getPublicUrl(path).data.publicUrl;
+  }
   const { data: saved, error } = await supabase
     .from("devotionals")
     .insert({
       ...devotional,
       prayer: devotional.prayer || null,
+      photo_url: photoUrl,
+      photo_alt: photoUrl ? devotional.photo_alt || null : null,
+      bible_translation: devotional.bible_translation || null,
+      before_read: devotional.before_read || null,
+      take_with_you: devotional.take_with_you || null,
+      reflection_question: devotional.reflection_question || null,
+      passage_url: devotional.passage_url || null,
       status: draft ? "draft" : "published",
       published_at: draft ? null : new Date().toISOString(),
     })

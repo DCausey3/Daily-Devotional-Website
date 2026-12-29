@@ -5,10 +5,16 @@ import { createClient } from "@/utils/supabase/server";
 import type { Devotional } from "@/lib/database.types";
 import { isLocalPreview } from "@/lib/local-preview";
 import { previewDevotionals } from "@/lib/local-preview-data";
+import DevotionalLibrary from "@/components/devotional-library";
 
 export const dynamic = "force-dynamic";
 
-export default async function DevotionalsPage() {
+export default async function DevotionalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const params = await searchParams;
   let devotions: Devotional[];
   if (isLocalPreview()) {
     devotions = previewDevotionals;
@@ -35,26 +41,7 @@ export default async function DevotionalsPage() {
             Explore daily reflections by topic, scripture, or season.
           </p>
         </section>
-        <section className="mx-auto grid max-w-[1100px] gap-8 px-5 py-12 md:grid-cols-2">
-          {devotions.length ? (
-            devotions.map((devotion) => (
-              <article key={devotion.id} className="border-t border-[#c9a95c] pt-5">
-                <p className="text-xs font-bold uppercase text-[#7a827d]">{devotion.topic}</p>
-                <h2 className="mt-3 font-serif text-3xl text-[#173b35]">
-                  <Link href={`/devotionals/${devotion.id}`} className="hover:text-[#a47c24]">
-                    {devotion.title}
-                  </Link>
-                </h2>
-                <p className="mt-2 text-sm font-bold text-[#a47c24]">
-                  {devotion.scripture_reference}
-                </p>
-                <p className="mt-3 leading-7 text-[#59645e]">{devotion.excerpt}</p>
-              </article>
-            ))
-          ) : (
-            <p className="text-[#59645e]">No devotionals have been published yet.</p>
-          )}
-        </section>
+        <DevotionalLibrary devotionals={devotions} initialTopic={params.topic} />
       </main>
     </>
   );

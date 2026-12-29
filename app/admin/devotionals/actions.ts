@@ -5,6 +5,13 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 
 const limits = { title: 160, scripture_reference: 120, topic: 80, excerpt: 500, body: 30000 };
+const optionalLimits = {
+  bible_translation: 40,
+  before_read: 1500,
+  take_with_you: 1500,
+  reflection_question: 1000,
+  passage_url: 500,
+};
 
 export async function updateDevotional(id: string, formData: FormData) {
   const supabase = await requireAdmin();
@@ -20,6 +27,9 @@ export async function updateDevotional(id: string, formData: FormData) {
     .update({
       ...Object.fromEntries(entries),
       prayer: read("prayer").slice(0, 3000) || null,
+      ...Object.fromEntries(
+        Object.entries(optionalLimits).map(([key, max]) => [key, read(key).slice(0, max) || null]),
+      ),
       ...(publish ? { status: "published", published_at: new Date().toISOString() } : {}),
     })
     .eq("id", id);

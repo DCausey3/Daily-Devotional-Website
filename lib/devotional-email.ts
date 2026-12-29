@@ -5,6 +5,8 @@ export type DevotionalEmailContent = {
   excerpt: string;
   body: string;
   prayer: string | null;
+  photo_url?: string | null;
+  photo_alt?: string | null;
 };
 
 export function escapeHtml(text: string) {
@@ -30,6 +32,9 @@ export function buildDevotionalEmail(
     .map((paragraph) => `<p>${escapeHtml(paragraph).replace(/\n/g, "<br />")}</p>`)
     .join("");
   const html = [
+    devotional.photo_url
+      ? `<p><img src="${escapeHtml(devotional.photo_url)}" alt="${escapeHtml(devotional.photo_alt || "")}" style="max-width:100%;height:auto;" /></p>`
+      : "",
     `<h1>${escapeHtml(devotional.title)}</h1>`,
     `<p><strong>${escapeHtml(devotional.scripture_reference)}</strong> · ${escapeHtml(devotional.topic)}</p>`,
     `<p>${escapeHtml(devotional.excerpt)}</p>`,
