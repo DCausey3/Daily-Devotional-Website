@@ -42,7 +42,7 @@ export default async function DevotionalPage({ params }: { params: Promise<{ id:
           <p className="eyebrow">
             {new Date(devotion.published_at ?? devotion.created_at).toLocaleDateString("en-US", {
               dateStyle: "long",
-              timeZone: "UTC",
+              timeZone: "America/Chicago",
             })}
           </p>
           <h1 className="mt-5 font-serif text-5xl leading-tight text-[#173b35] md:text-7xl">

@@ -225,15 +225,20 @@ export default async function AdminPage() {
               <tbody>
                 {recentDevotions.map((devotion) => (
                   <tr key={devotion.id}>
-                    <td className="font-semibold text-[#29453f]">{devotion.title}</td>
+                    <td className="font-semibold text-[#29453f]">
+                      <Link href={`/admin/devotionals/${devotion.id}`} className="underline">
+                        {devotion.title}
+                      </Link>
+                    </td>
                     <td>{devotion.scripture_reference}</td>
                     <td>{devotion.status}</td>
                     <td>
                       {devotion.published_at
-                        ? new Date(devotion.published_at).toLocaleDateString()
+                        ? new Date(devotion.published_at).toLocaleDateString("en-US", { timeZone: "America/Chicago" })
                         : "—"}
                     </td>
                     <td>
+                      {devotion.status === "published" ? (
                       <DevotionalDeliveryPanel
                         devotionalId={devotion.id}
                         deliveries={emailDeliveries.filter(
@@ -248,6 +253,9 @@ export default async function AdminPage() {
                         )}
                         readOnly={localPreview}
                       />
+                      ) : (
+                        "Draft"
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -267,7 +275,7 @@ export default async function AdminPage() {
             {prayerRequests.map((request) => (
               <article key={request.id} className="admin-card">
                 <p className="text-xs text-[#8c958f]">
-                  {new Date(request.created_at).toLocaleString()}
+                  {new Date(request.created_at).toLocaleString("en-US", { timeZone: "America/Chicago" })}
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#29453f]">
                   {request.name || "Anonymous"}
@@ -294,7 +302,7 @@ export default async function AdminPage() {
             {contactMessages.map((message) => (
               <article key={message.id} className="admin-card">
                 <p className="text-xs text-[#8c958f]">
-                  {new Date(message.created_at).toLocaleString()}
+                  {new Date(message.created_at).toLocaleString("en-US", { timeZone: "America/Chicago" })}
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#29453f]">
                   {message.name} · {message.email}

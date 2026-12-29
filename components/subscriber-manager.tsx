@@ -34,7 +34,7 @@ function SubscriberRow({ subscriber, readOnly }: { subscriber: Subscriber; readO
         )}
         {subscriber.email_confirmed_at && (
           <p className="mt-1 text-xs text-[#8c958f]">
-            {new Date(subscriber.email_confirmed_at).toLocaleDateString()}
+            {new Date(subscriber.email_confirmed_at).toLocaleDateString("en-US", { timeZone: "America/Chicago" })}
           </p>
         )}
       </td>
@@ -50,7 +50,7 @@ function SubscriberRow({ subscriber, readOnly }: { subscriber: Subscriber; readO
         />
         <span className="ml-2 text-xs">Email</span>
       </td>
-      <td>{new Date(subscriber.created_at).toLocaleDateString()}</td>
+      <td>{new Date(subscriber.created_at).toLocaleDateString("en-US", { timeZone: "America/Chicago" })}</td>
       <td>
         <form id={`subscriber-${subscriber.id}`} action={action} className="space-y-2">
           <input type="hidden" name="subscriber_id" value={subscriber.id} />

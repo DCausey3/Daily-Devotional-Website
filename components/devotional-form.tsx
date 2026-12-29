@@ -112,7 +112,7 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
         <p className="text-sm text-[#77827c]">
           {readOnly
             ? "Connect Supabase to enable publishing and save devotionals."
-            : "Publishing makes this devotional visible on the public site. Email is sent separately; SMS is currently disabled."}
+            : "Publishing makes this devotional visible on the public site. SMS is currently disabled."}
         </p>
         <div className="flex flex-wrap gap-3">
           <button
@@ -122,8 +122,22 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
           >
             <Eye size={16} /> {showPreview ? "Hide preview" : "Preview devotional"}
           </button>
-          <button className="btn-primary" disabled={publishPending || readOnly}>
-            <Send size={16} /> {publishPending ? "Publishing..." : "Publish devotional"}
+          <button name="intent" value="draft" className="btn-secondary" disabled={publishPending || readOnly}>
+            Save draft
+          </button>
+          <button name="intent" value="publish" className="btn-secondary" disabled={publishPending || readOnly}>
+            Publish only
+          </button>
+          <button
+            name="intent"
+            value="email"
+            className="btn-primary"
+            disabled={publishPending || readOnly}
+            onClick={(event) => {
+              if (!window.confirm("Publish and email all confirmed subscribers?")) event.preventDefault();
+            }}
+          >
+            <Send size={16} /> {publishPending ? "Working..." : "Publish and email"}
           </button>
         </div>
         {state.message && (

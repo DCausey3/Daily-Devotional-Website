@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
-import { Feather, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,8 +16,14 @@ export default function SiteHeader() {
           className="group flex items-center gap-3 text-left"
           aria-label="Pastor K home"
         >
-          <span className="grid size-10 place-items-center rounded-full border border-[#c9a95c]/50 text-[#a47c24]">
-            <Feather size={18} strokeWidth={1.7} />
+          <span className="relative size-11 overflow-hidden rounded-full border border-[#c9a95c]/60 bg-[#efe2ca]">
+            <Image
+              src="/1795133283446.png"
+              alt=""
+              fill
+              sizes="44px"
+              className="object-cover"
+            />
           </span>
           <span>
             <span className="block font-serif text-[21px] leading-none text-[#132c29]">

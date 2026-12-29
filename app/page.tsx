@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { cookies } from "next/headers";
 import { ArrowRight, BookOpen } from "lucide-react";
 import SiteHeader from "@/components/site-header";
@@ -40,7 +41,7 @@ export default async function HomePage() {
                 <p className="mb-4 text-sm font-semibold text-[#6a746e]">
                   {new Date(today.published_at ?? today.created_at).toLocaleDateString("en-US", {
                     dateStyle: "long",
-                    timeZone: "UTC",
+                    timeZone: "America/Chicago",
                   })}
                 </p>
                 <h1 className="max-w-xl font-serif text-5xl leading-[1.02] tracking-[-.025em] text-[#173b35] md:text-7xl">
@@ -68,11 +69,15 @@ export default async function HomePage() {
               </>
             )}
           </div>
-          <div className="relative hidden min-h-[430px] overflow-hidden rounded-[140px_140px_24px_24px] bg-[#173b35] lg:block">
-            <div className="absolute inset-0 bg-[linear-gradient(145deg,#173b35,#617468)]" />
-            <div className="absolute inset-x-8 bottom-10 border-l border-[#d7bd79] pl-5 font-serif text-2xl leading-9 text-white">
-              “They that wait upon the Lord shall renew their strength.”
-            </div>
+          <div className="relative hidden min-h-[430px] overflow-hidden rounded-[140px_140px_24px_24px] border border-[#c9a95c]/45 bg-[#efe2ca] shadow-[0_24px_60px_rgba(46,50,38,0.12)] lg:block">
+            <Image
+              src="/1795133283446.png"
+              alt="Pastor K holding a Bible"
+              fill
+              sizes="(max-width: 1024px) 0px, 45vw"
+              className="object-cover"
+              priority
+            />
           </div>
         </section>
 

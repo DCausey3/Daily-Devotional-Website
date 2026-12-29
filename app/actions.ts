@@ -344,17 +344,35 @@ export async function publishDevotional(
     return { success: false, message: "Complete each required field within its listed length." };
   }
 
-  const { error } = await supabase.from("devotionals").insert({
-    ...devotional,
-    prayer: devotional.prayer || null,
-    status: "published",
-    published_at: new Date().toISOString(),
-  });
+  const intent = value(formData, "intent");
+  const draft = intent === "draft";
+  const { data: saved, error } = await supabase
+    .from("devotionals")
+    .insert({
+      ...devotional,
+      prayer: devotional.prayer || null,
+      status: draft ? "draft" : "published",
+      published_at: draft ? null : new Date().toISOString(),
+    })
+    .select("id")
+    .single();
   if (error) throw new Error(`Could not publish the devotional: ${error.message}`);
 
   revalidatePath("/");
   revalidatePath("/devotionals");
   revalidatePath("/admin");
+  if (draft) return { success: true, message: "Draft saved. Open it below to finish and publish." };
+  if (intent === "email") {
+    const send = new FormData();
+    send.set("devotional_id", saved.id);
+    try {
+      const result = await sendDevotional(_previous, send);
+      return { success: result.success, message: `Published. ${result.message}` };
+    } catch (sendError) {
+      console.error(sendError);
+      return { success: false, message: "Published, but email failed. Use Send below; do not publish again." };
+    }
+  }
   return {
     success: true,
     message: "Devotional published. Use its Send action to email confirmed subscribers.",
@@ -572,7 +590,11 @@ export async function sendDevotional(_previous: FormState, formData: FormData): 
   if (staleResult.error)
     throw new Error(`Could not load interrupted email deliveries: ${staleResult.error.message}`);
 
-  const pendingDeliveries = [...(eligibleResult.data ?? []), ...(staleResult.data ?? [])];
+  // Retries must skip anyone who has unsubscribed since the record was queued.
+  const confirmedIds = new Set(subscribers.map((subscriber) => subscriber.id));
+  const pendingDeliveries = [...(eligibleResult.data ?? []), ...(staleResult.data ?? [])].filter(
+    (delivery) => delivery.subscriber_id && confirmedIds.has(delivery.subscriber_id),
+  );
   if (!pendingDeliveries.length) {
     return { success: true, message: "No queued or failed email deliveries need sending." };
   }
