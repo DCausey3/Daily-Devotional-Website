@@ -585,6 +585,26 @@ export async function saveSubscriberPreferences(
   };
 }
 
+export async function removeSubscriber(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (isLocalPreview()) {
+    return { success: false, message: "Subscriber management is disabled in local preview mode." };
+  }
+
+  await requireAdmin();
+  const subscriberId = value(formData, "subscriber_id");
+  if (!subscriberId) return { success: false, message: "Could not identify the subscriber." };
+
+  const supabase = createServiceClient();
+  const { error } = await supabase.from("subscribers").delete().eq("id", subscriberId);
+  if (error) throw new Error(`Could not remove the subscriber: ${error.message}`);
+
+  revalidatePath("/admin");
+  return { success: true, message: "Subscriber removed." };
+}
+
 export async function sendDevotional(_previous: FormState, formData: FormData): Promise<FormState> {
   if (isLocalPreview()) {
     return { success: false, message: "Email delivery is disabled in local preview mode." };

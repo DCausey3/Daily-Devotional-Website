@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useActionState } from "react";
-import { saveSubscriberPreferences } from "@/app/actions";
+import { removeSubscriber, saveSubscriberPreferences } from "@/app/actions";
 import type { Subscriber } from "@/lib/database.types";
 import type { FormState } from "@/lib/form-state";
 
@@ -10,6 +10,7 @@ const initialState: FormState = { message: "", success: false };
 
 function SubscriberRow({ subscriber, readOnly }: { subscriber: Subscriber; readOnly: boolean }) {
   const [state, action, pending] = useActionState(saveSubscriberPreferences, initialState);
+  const [removeState, removeAction, removePending] = useActionState(removeSubscriber, initialState);
 
   return (
     <tr>
@@ -52,17 +53,39 @@ function SubscriberRow({ subscriber, readOnly }: { subscriber: Subscriber; readO
       </td>
       <td>{new Date(subscriber.created_at).toLocaleDateString("en-US", { timeZone: "America/Chicago" })}</td>
       <td>
-        <form id={`subscriber-${subscriber.id}`} action={action} className="space-y-2">
-          <input type="hidden" name="subscriber_id" value={subscriber.id} />
-          <button className="btn-secondary text-xs" disabled={pending || readOnly}>
-            {pending ? "Saving..." : "Save"}
-          </button>
-          {state.message && (
-            <p role={state.success ? "status" : "alert"} className="max-w-56 text-xs">
-              {state.message}
+        <div className="space-y-2">
+          <form id={`subscriber-${subscriber.id}`} action={action} className="space-y-2">
+            <input type="hidden" name="subscriber_id" value={subscriber.id} />
+            <button className="btn-secondary text-xs" disabled={pending || readOnly}>
+              {pending ? "Saving..." : "Save"}
+            </button>
+            {state.message && (
+              <p role={state.success ? "status" : "alert"} className="max-w-56 text-xs">
+                {state.message}
+              </p>
+            )}
+          </form>
+          <form action={removeAction}>
+            <input type="hidden" name="subscriber_id" value={subscriber.id} />
+            <button
+              type="submit"
+              className="text-xs font-bold text-red-700 underline underline-offset-2 disabled:opacity-50"
+              disabled={removePending || readOnly}
+              onClick={(event) => {
+                if (!window.confirm(`Remove ${subscriber.email} from the subscriber list?`)) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              {removePending ? "Removing..." : "Remove subscriber"}
+            </button>
+          </form>
+          {removeState.message && (
+            <p role={removeState.success ? "status" : "alert"} className="max-w-56 text-xs">
+              {removeState.message}
             </p>
           )}
-        </form>
+        </div>
       </td>
     </tr>
   );
