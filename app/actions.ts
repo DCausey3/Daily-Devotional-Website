@@ -622,7 +622,7 @@ export async function sendDevotional(_previous: FormState, formData: FormData): 
         }
 
         const preferenceToken = createSecureToken();
-        const { error: tokenError } = await supabase.from("subscriber_preference_tokens").insert({
+        const { error: tokenError } = await createServiceClient().from("subscriber_preference_tokens").insert({
           token_hash: preferenceToken.tokenHash,
           subscriber_id: delivery.subscriber_id,
         });
