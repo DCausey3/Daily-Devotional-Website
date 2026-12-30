@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { cookies } from "next/headers";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import SiteHeader from "@/components/site-header";
@@ -8,6 +7,7 @@ import { createClient } from "@/utils/supabase/server";
 import { isLocalPreview } from "@/lib/local-preview";
 import { previewDevotionals } from "@/lib/local-preview-data";
 import DevotionalPlaceholder from "@/components/devotional-placeholder";
+import DevotionalPhoto from "@/components/devotional-photo";
 
 export const dynamic = "force-dynamic";
 
@@ -74,19 +74,18 @@ export default async function DevotionalPage({ params }: { params: Promise<{ id:
           <div className="mx-auto mt-7 h-px w-16 bg-[#c9a95c]" />
         </header>
         <figure className="mt-10 overflow-hidden rounded-2xl border border-[#c9a95c]/30 bg-[#f7eee2]">
-            <div className="relative h-[320px] md:h-[430px]">
-              {devotion.photo_url ? (
-                <Image
-                  src={devotion.photo_url}
-                  alt={devotion.photo_alt || ""}
-                  fill
-                  sizes="(max-width: 820px) 100vw, 820px"
-                  className="object-cover"
-                />
-              ) : (
-                <DevotionalPlaceholder title={devotion.title} className="absolute inset-0" />
-              )}
-            </div>
+          {devotion.photo_url ? (
+            <DevotionalPhoto
+              src={devotion.photo_url}
+              alt={devotion.photo_alt || devotion.title}
+              width={devotion.photo_width}
+              height={devotion.photo_height}
+              className="min-h-64 p-3 md:min-h-80"
+              maxHeightClassName="max-h-[70vh]"
+            />
+          ) : (
+            <DevotionalPlaceholder title={devotion.title} className="h-[320px] md:h-[430px]" />
+          )}
         </figure>
         {devotion.before_read && (
           <section className="mt-10 rounded-2xl border border-[#c9a95c]/30 bg-[#fffaf1] px-6 py-7">

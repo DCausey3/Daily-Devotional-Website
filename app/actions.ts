@@ -390,6 +390,8 @@ export async function publishDevotional(
   const intent = value(formData, "intent");
   const draft = intent === "draft";
   let photoUrl: string | null = null;
+  let photoWidth: number | null = null;
+  let photoHeight: number | null = null;
   const photo = formData.get("photo");
   if (photo instanceof File && photo.size > 0) {
     if (photo.size > 5 * 1024 * 1024) {
@@ -397,6 +399,18 @@ export async function publishDevotional(
     }
     if (!["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
       return { success: false, message: "Choose a JPG, PNG, or WebP photo." };
+    }
+    photoWidth = Number(value(formData, "photo_width"));
+    photoHeight = Number(value(formData, "photo_height"));
+    if (
+      !Number.isInteger(photoWidth) ||
+      !Number.isInteger(photoHeight) ||
+      photoWidth < 1 ||
+      photoHeight < 1 ||
+      photoWidth > 12000 ||
+      photoHeight > 12000
+    ) {
+      return { success: false, message: "Could not read the photo dimensions. Re-select the image and try again." };
     }
     const extension = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
     const path = `devotional-${crypto.randomUUID()}.${extension}`;
@@ -416,6 +430,8 @@ export async function publishDevotional(
       prayer: devotional.prayer || null,
       photo_url: photoUrl,
       photo_alt: photoUrl ? devotional.photo_alt || null : null,
+      photo_width: photoUrl ? photoWidth : null,
+      photo_height: photoUrl ? photoHeight : null,
       bible_translation: devotional.bible_translation || null,
       before_read: devotional.before_read || null,
       take_with_you: devotional.take_with_you || null,

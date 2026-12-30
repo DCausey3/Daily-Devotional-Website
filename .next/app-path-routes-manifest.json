@@ -7,12 +7,12 @@
   "/confirm-email/page": "/confirm-email",
   "/contact/page": "/contact",
   "/prayer-request/page": "/prayer-request",
-  "/privacy/page": "/privacy",
-  "/admin/devotionals/[id]/page": "/admin/devotionals/[id]",
-  "/devotionals/page": "/devotionals",
-  "/unsubscribe/page": "/unsubscribe",
   "/terms/page": "/terms",
+  "/privacy/page": "/privacy",
+  "/devotionals/page": "/devotionals",
+  "/admin/devotionals/[id]/page": "/admin/devotionals/[id]",
+  "/page": "/",
+  "/unsubscribe/page": "/unsubscribe",
   "/devotionals/[id]/page": "/devotionals/[id]",
-  "/admin/page": "/admin",
-  "/page": "/"
+  "/admin/page": "/admin"
 }

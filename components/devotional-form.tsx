@@ -29,6 +29,8 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
   const [showPreview, setShowPreview] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
+  const [photoDimensions, setPhotoDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [photoReadError, setPhotoReadError] = useState("");
   const publishFormRef = useRef<HTMLFormElement>(null);
   const [state, publishAction, publishPending] = useActionState(publishDevotional, initialState);
   const [testState, testAction, testPending] = useActionState(sendTestDevotional, initialState);
@@ -42,6 +44,8 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
       setFields(emptyDraft);
       setPhoto(null);
       setPhotoPreview("");
+      setPhotoDimensions(null);
+      setPhotoReadError("");
       setShowPreview(false);
       publishFormRef.current?.reset();
     }
@@ -50,11 +54,34 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
   useEffect(() => {
     if (!photo) {
       setPhotoPreview("");
+      setPhotoDimensions(null);
+      setPhotoReadError("");
       return;
     }
     const url = URL.createObjectURL(photo);
     setPhotoPreview(url);
-    return () => URL.revokeObjectURL(url);
+    let active = true;
+    const image = new window.Image();
+    image.onload = () => {
+      if (!active) return;
+      if (image.naturalWidth > 12000 || image.naturalHeight > 12000) {
+        setPhotoReadError("Choose an image with dimensions no larger than 12,000 pixels per side.");
+        setPhotoDimensions(null);
+        return;
+      }
+      setPhotoDimensions({ width: image.naturalWidth, height: image.naturalHeight });
+      setPhotoReadError("");
+    };
+    image.onerror = () => {
+      if (!active) return;
+      setPhotoReadError("The selected file could not be read as an image.");
+      setPhotoDimensions(null);
+    };
+    image.src = url;
+    return () => {
+      active = false;
+      URL.revokeObjectURL(url);
+    };
   }, [photo]);
 
   return (
@@ -144,7 +171,11 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
               accept="image/jpeg,image/png,image/webp"
               className="field mt-2"
               disabled={readOnly}
-              onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+              onChange={(event) => {
+                setPhoto(event.target.files?.[0] ?? null);
+                setPhotoDimensions(null);
+                setPhotoReadError("");
+              }}
               aria-describedby="photo-help"
             />
             <span id="photo-help" className="mt-2 block text-xs font-normal text-[#77827c]">
@@ -164,6 +195,13 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
             />
           </label>
         </div>
+        {photoDimensions && (
+          <>
+            <input type="hidden" name="photo_width" value={photoDimensions.width} />
+            <input type="hidden" name="photo_height" value={photoDimensions.height} />
+          </>
+        )}
+        {photoReadError && <p role="alert" className="text-sm text-red-700">{photoReadError}</p>}
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="form-label">
             Bible translation
@@ -204,17 +242,17 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
           >
             <Eye size={16} /> {showPreview ? "Hide preview" : "Preview devotional"}
           </button>
-          <button name="intent" value="draft" className="btn-secondary" disabled={publishPending || readOnly}>
+          <button name="intent" value="draft" className="btn-secondary" disabled={publishPending || readOnly || (!!photo && !photoDimensions)}>
             Save draft
           </button>
-          <button name="intent" value="publish" className="btn-secondary" disabled={publishPending || readOnly}>
+          <button name="intent" value="publish" className="btn-secondary" disabled={publishPending || readOnly || (!!photo && !photoDimensions)}>
             Publish only
           </button>
           <button
             name="intent"
             value="email"
             className="btn-primary"
-            disabled={publishPending || readOnly}
+            disabled={publishPending || readOnly || (!!photo && !photoDimensions)}
             onClick={(event) => {
               if (!window.confirm("Publish and email all confirmed subscribers?")) event.preventDefault();
             }}

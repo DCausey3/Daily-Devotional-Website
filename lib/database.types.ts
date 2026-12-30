@@ -20,6 +20,8 @@ export interface Database {
           prayer: string | null;
           photo_url: string | null;
           photo_alt: string | null;
+          photo_width: number | null;
+          photo_height: number | null;
           bible_translation: string | null;
           before_read: string | null;
           take_with_you: string | null;
@@ -39,6 +41,8 @@ export interface Database {
           prayer?: string | null;
           photo_url?: string | null;
           photo_alt?: string | null;
+          photo_width?: number | null;
+          photo_height?: number | null;
           bible_translation?: string | null;
           before_read?: string | null;
           take_with_you?: string | null;

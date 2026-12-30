@@ -7,12 +7,12 @@
   "/confirm-email/page": "app/confirm-email/page.js",
   "/contact/page": "app/contact/page.js",
   "/prayer-request/page": "app/prayer-request/page.js",
-  "/privacy/page": "app/privacy/page.js",
-  "/admin/devotionals/[id]/page": "app/admin/devotionals/[id]/page.js",
-  "/devotionals/page": "app/devotionals/page.js",
-  "/unsubscribe/page": "app/unsubscribe/page.js",
   "/terms/page": "app/terms/page.js",
+  "/privacy/page": "app/privacy/page.js",
+  "/devotionals/page": "app/devotionals/page.js",
+  "/admin/devotionals/[id]/page": "app/admin/devotionals/[id]/page.js",
+  "/page": "app/page.js",
+  "/unsubscribe/page": "app/unsubscribe/page.js",
   "/devotionals/[id]/page": "app/devotionals/[id]/page.js",
-  "/admin/page": "app/admin/page.js",
-  "/page": "app/page.js"
+  "/admin/page": "app/admin/page.js"
 }

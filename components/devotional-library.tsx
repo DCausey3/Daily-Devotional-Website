@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import type { Devotional } from "@/lib/database.types";
 import DevotionalPlaceholder from "@/components/devotional-placeholder";
+import DevotionalPhoto from "@/components/devotional-photo";
 
 const categories = [
   "Faith & Trust",
@@ -86,9 +86,14 @@ export default function DevotionalLibrary({
           {filtered.map((devotion) => (
             <article key={devotion.id} className="group overflow-hidden rounded-2xl border border-[#173b35]/10 bg-white transition-transform duration-200 hover:-translate-y-1">
               {devotion.photo_url ? (
-                <div className="relative h-56">
-                  <Image src={devotion.photo_url} alt={devotion.photo_alt || devotion.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
-                </div>
+                <DevotionalPhoto
+                  src={devotion.photo_url}
+                  alt={devotion.photo_alt || devotion.title}
+                  width={devotion.photo_width}
+                  height={devotion.photo_height}
+                  className="min-h-56 bg-[#f7f4eb] p-3"
+                  maxHeightClassName="max-h-[350px]"
+                />
               ) : (
                 <DevotionalPlaceholder title={devotion.title} className="h-56" />
               )}

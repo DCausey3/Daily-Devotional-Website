@@ -9,6 +9,7 @@ import type { Devotional } from "@/lib/database.types";
 import { isLocalPreview } from "@/lib/local-preview";
 import { previewDevotionals } from "@/lib/local-preview-data";
 import DevotionalPlaceholder from "@/components/devotional-placeholder";
+import DevotionalPhoto from "@/components/devotional-photo";
 
 export const dynamic = "force-dynamic";
 
@@ -56,25 +57,14 @@ export default async function HomePage() {
             </div>
             <div className="relative mx-auto h-[390px] w-full max-w-[430px] lg:h-[500px]">
               <div className="absolute inset-x-5 bottom-0 top-8 overflow-hidden rounded-[180px_180px_26px_26px] border border-[#d7b66b]/70 bg-[#f7ead2] shadow-[0_24px_60px_rgba(3,24,28,.28)]">
-                {today?.photo_url ? (
-                  <Image
-                    src={today.photo_url}
-                    alt={today.photo_alt || "Pastor K devotional portrait"}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 430px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <Image
-                    src="/1795133283446.png"
-                    alt="Illustrated portrait of Pastor K"
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 430px"
-                    className="object-contain"
-                  />
-                )}
+                <Image
+                  src="/1795133283446.png"
+                  alt="Illustrated portrait of Pastor K"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 430px"
+                  className="object-contain"
+                />
                 <div className="absolute inset-x-0 bottom-0 h-20 bg-[linear-gradient(transparent,rgba(18,51,58,.16))]" />
               </div>
             </div>
@@ -104,13 +94,20 @@ export default async function HomePage() {
             {today ? (
               <div className="grid gap-8 lg:grid-cols-[1.45fr_.55fr]">
                 <article className="overflow-hidden rounded-[24px] border border-[#173b35]/10 bg-white shadow-[0_16px_45px_rgba(23,59,53,.08)]">
-                  <div className="relative h-72 bg-[#e7dec8] md:h-[390px]">
-                    {today.photo_url ? (
-                      <Image src={today.photo_url} alt={today.photo_alt || today.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" />
-                    ) : (
+                  {today.photo_url ? (
+                    <DevotionalPhoto
+                      src={today.photo_url}
+                      alt={today.photo_alt || today.title}
+                      width={today.photo_width}
+                      height={today.photo_height}
+                      className="min-h-72 bg-[#f7eee2] p-3"
+                      maxHeightClassName="max-h-[390px]"
+                    />
+                  ) : (
+                    <div className="relative h-72 bg-[#e7dec8] md:h-[390px]">
                       <DevotionalPlaceholder title={today.title} className="absolute inset-0" />
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="p-6 md:p-8">
                     <p className="text-xs font-bold tracking-[0.16em] text-[#a47c24] uppercase">
                       {new Date(today.published_at ?? today.created_at).toLocaleDateString("en-US", {
@@ -176,9 +173,14 @@ export default async function HomePage() {
                 {recent.slice(0, 3).map((devotion) => (
                   <article key={devotion.id} className="rounded-[20px] border border-[#173b35]/10 bg-[#fffdf8] p-6 shadow-[0_10px_30px_rgba(23,59,53,.05)] transition-transform duration-200 hover:-translate-y-1">
                     {devotion.photo_url ? (
-                      <div className="relative mb-5 h-44 overflow-hidden rounded-xl">
-                        <Image src={devotion.photo_url} alt={devotion.photo_alt || devotion.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-                      </div>
+                      <DevotionalPhoto
+                        src={devotion.photo_url}
+                        alt={devotion.photo_alt || devotion.title}
+                        width={devotion.photo_width}
+                        height={devotion.photo_height}
+                        className="mb-5 min-h-44 rounded-xl bg-[#f7f4eb] p-2"
+                        maxHeightClassName="max-h-60"
+                      />
                     ) : (
                       <DevotionalPlaceholder title={devotion.title} className="mb-5 h-44 rounded-xl" />
                     )}
