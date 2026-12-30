@@ -30,7 +30,10 @@ export default function DevotionalLibrary({
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return devotionals.filter((devotion) => {
-      const text = `${devotion.title} ${devotion.scripture_reference} ${devotion.topic} ${devotion.excerpt}`.toLowerCase();
+      const text = [devotion.title, devotion.scripture_reference, devotion.topic, devotion.excerpt]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
       const matchesQuery = !normalized || text.includes(normalized);
       const matchesCategory = category === "All" || text.includes(category.split(" & ")[0].toLowerCase());
       const date = new Date(devotion.published_at ?? devotion.created_at);
@@ -90,15 +93,15 @@ export default function DevotionalLibrary({
                 <DevotionalPlaceholder title={devotion.title} className="h-56" />
               )}
               <div className="p-6">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#7a827d]">{devotion.topic}</p>
+                {devotion.topic && <p className="text-xs font-bold uppercase tracking-wide text-[#7a827d]">{devotion.topic}</p>}
                 <p className="mt-2 text-xs font-semibold text-[#a47c24]">
                   {new Date(devotion.published_at ?? devotion.created_at).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "America/Chicago" })}
                 </p>
                 <h2 className="mt-3 font-serif text-3xl text-[#173b35]">
                   <Link href={`/devotionals/${devotion.id}`} className="hover:text-[#a47c24]">{devotion.title}</Link>
                 </h2>
-                <p className="mt-2 text-sm font-bold text-[#a47c24]">{devotion.scripture_reference}</p>
-                <p className="mt-4 leading-7 text-[#59645e]">{devotion.excerpt}</p>
+                {devotion.scripture_reference && <p className="mt-2 text-sm font-bold text-[#a47c24]">{devotion.scripture_reference}</p>}
+                {devotion.excerpt && <p className="mt-4 leading-7 text-[#59645e]">{devotion.excerpt}</p>}
                 <Link href={`/devotionals/${devotion.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#173b35]">
                   Read devotional <ArrowRight size={16} />
                 </Link>

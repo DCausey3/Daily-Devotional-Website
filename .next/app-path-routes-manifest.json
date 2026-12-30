@@ -1,0 +1,18 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/api/webhooks/resend/route": "/api/webhooks/resend",
+  "/api/unsubscribe/route": "/api/unsubscribe",
+  "/about/page": "/about",
+  "/admin/login/page": "/admin/login",
+  "/confirm-email/page": "/confirm-email",
+  "/contact/page": "/contact",
+  "/prayer-request/page": "/prayer-request",
+  "/privacy/page": "/privacy",
+  "/admin/devotionals/[id]/page": "/admin/devotionals/[id]",
+  "/devotionals/page": "/devotionals",
+  "/unsubscribe/page": "/unsubscribe",
+  "/terms/page": "/terms",
+  "/devotionals/[id]/page": "/devotionals/[id]",
+  "/admin/page": "/admin",
+  "/page": "/"
+}

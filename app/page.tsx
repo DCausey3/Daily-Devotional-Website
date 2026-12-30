@@ -119,10 +119,14 @@ export default async function HomePage() {
                       })}
                     </p>
                     <h2 className="mt-3 font-serif text-4xl text-[#173b35] md:text-5xl">{today.title}</h2>
-                    <p className="mt-4 flex items-center gap-2 text-sm font-bold text-[#a47c24]">
-                      <BookOpen size={17} /> {today.scripture_reference}
-                    </p>
-                    <p className="mt-5 max-w-2xl font-serif text-xl leading-8 text-[#59645e]">{today.excerpt}</p>
+                    {today.scripture_reference && (
+                      <p className="mt-4 flex items-center gap-2 text-sm font-bold text-[#a47c24]">
+                        <BookOpen size={17} /> {today.scripture_reference}
+                      </p>
+                    )}
+                    {today.excerpt && (
+                      <p className="mt-5 max-w-2xl font-serif text-xl leading-8 text-[#59645e]">{today.excerpt}</p>
+                    )}
                     <Link href={`/devotionals/${today.id}`} className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#173b35] px-5 py-3 text-sm font-bold text-white">
                       Read Today&apos;s Devotional <ArrowRight size={16} />
                     </Link>
@@ -178,14 +182,18 @@ export default async function HomePage() {
                     ) : (
                       <DevotionalPlaceholder title={devotion.title} className="mb-5 h-44 rounded-xl" />
                     )}
-                    <p className="inline-block rounded-full bg-[#e8d99f] px-3 py-1 text-[10px] font-bold tracking-wide text-[#66552c] uppercase">
-                      {devotion.topic}
-                    </p>
+                    {devotion.topic && (
+                      <p className="inline-block rounded-full bg-[#e8d99f] px-3 py-1 text-[10px] font-bold tracking-wide text-[#66552c] uppercase">
+                        {devotion.topic}
+                      </p>
+                    )}
                     <h3 className="mt-4 font-serif text-3xl leading-tight text-[#173b35]">
                       <Link href={`/devotionals/${devotion.id}`}>{devotion.title}</Link>
                     </h3>
-                    <p className="mt-3 text-sm font-bold text-[#a47c24]">{devotion.scripture_reference}</p>
-                    <p className="mt-4 leading-7 text-[#59645e]">{devotion.excerpt}</p>
+                    {devotion.scripture_reference && (
+                      <p className="mt-3 text-sm font-bold text-[#a47c24]">{devotion.scripture_reference}</p>
+                    )}
+                    {devotion.excerpt && <p className="mt-4 leading-7 text-[#59645e]">{devotion.excerpt}</p>}
                     <Link href={`/devotionals/${devotion.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#173b35]">
                       Read devotional <ArrowRight size={15} />
                     </Link>

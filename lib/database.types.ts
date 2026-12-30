@@ -13,9 +13,9 @@ export interface Database {
         Row: {
           id: string;
           title: string;
-          scripture_reference: string;
-          topic: string;
-          excerpt: string;
+          scripture_reference: string | null;
+          topic: string | null;
+          excerpt: string | null;
           body: string;
           prayer: string | null;
           photo_url: string | null;
@@ -32,9 +32,9 @@ export interface Database {
         Insert: {
           id?: string;
           title: string;
-          scripture_reference: string;
-          topic: string;
-          excerpt: string;
+          scripture_reference?: string | null;
+          topic?: string | null;
+          excerpt?: string | null;
           body: string;
           prayer?: string | null;
           photo_url?: string | null;

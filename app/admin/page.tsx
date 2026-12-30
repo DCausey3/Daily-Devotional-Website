@@ -241,7 +241,7 @@ export default async function AdminPage() {
                         {devotion.title}
                       </Link>
                     </td>
-                    <td>{devotion.scripture_reference}</td>
+                    <td>{devotion.scripture_reference || "—"}</td>
                     <td>{devotion.status}</td>
                     <td>
                       {devotion.published_at

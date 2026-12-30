@@ -1,8 +1,8 @@
 export type DevotionalEmailContent = {
   title: string;
-  scripture_reference: string;
-  topic: string;
-  excerpt: string;
+  scripture_reference: string | null;
+  topic: string | null;
+  excerpt: string | null;
   body: string;
   prayer: string | null;
   photo_url?: string | null;
@@ -36,8 +36,10 @@ export function buildDevotionalEmail(
       ? `<p><img src="${escapeHtml(devotional.photo_url)}" alt="${escapeHtml(devotional.photo_alt || "")}" style="max-width:100%;height:auto;" /></p>`
       : "",
     `<h1>${escapeHtml(devotional.title)}</h1>`,
-    `<p><strong>${escapeHtml(devotional.scripture_reference)}</strong> · ${escapeHtml(devotional.topic)}</p>`,
-    `<p>${escapeHtml(devotional.excerpt)}</p>`,
+    devotional.scripture_reference || devotional.topic
+      ? `<p>${devotional.scripture_reference ? `<strong>${escapeHtml(devotional.scripture_reference)}</strong>` : ""}${devotional.scripture_reference && devotional.topic ? " · " : ""}${devotional.topic ? escapeHtml(devotional.topic) : ""}</p>`
+      : "",
+    devotional.excerpt ? `<p>${escapeHtml(devotional.excerpt)}</p>` : "",
     paragraphs,
     devotional.prayer
       ? `<h2>Closing prayer</h2><p>${escapeHtml(devotional.prayer).replace(/\n/g, "<br />")}</p>`
@@ -48,8 +50,8 @@ export function buildDevotionalEmail(
   ].join("");
   const text = [
     devotional.title,
-    `${devotional.scripture_reference} · ${devotional.topic}`,
-    devotional.excerpt,
+    [devotional.scripture_reference, devotional.topic].filter(Boolean).join(" · "),
+    devotional.excerpt ?? "",
     devotional.body,
     devotional.prayer ? `Closing prayer\n${devotional.prayer}` : "",
     preferencesUrl

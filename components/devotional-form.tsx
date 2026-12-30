@@ -74,12 +74,11 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
         </label>
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="form-label">
-            Scripture reference
+            Scripture reference <span className="font-normal text-[#77827c]">(optional)</span>
             <input
               name="scripture_reference"
               value={fields.scripture_reference}
               onChange={updateField("scripture_reference")}
-              required
               maxLength={120}
               placeholder="John 3:16"
               className="field mt-2"
@@ -87,12 +86,11 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
             />
           </label>
           <label className="form-label">
-            Topic
+            Topic <span className="font-normal text-[#77827c]">(optional)</span>
             <input
               name="topic"
               value={fields.topic}
               onChange={updateField("topic")}
-              required
               maxLength={80}
               placeholder="Faith"
               className="field mt-2"
@@ -101,12 +99,11 @@ export default function DevotionalForm({ readOnly = false }: { readOnly?: boolea
           </label>
         </div>
         <label className="form-label">
-          Short summary
+          Short summary <span className="font-normal text-[#77827c]">(optional)</span>
           <textarea
             name="excerpt"
             value={fields.excerpt}
             onChange={updateField("excerpt")}
-            required
             maxLength={500}
             rows={3}
             className="field mt-2"

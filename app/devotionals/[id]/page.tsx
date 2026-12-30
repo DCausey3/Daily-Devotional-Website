@@ -43,7 +43,7 @@ export default async function DevotionalPage({ params }: { params: Promise<{ id:
   const previous = index >= 0 ? siblings[index + 1] : undefined;
   const next = index > 0 ? siblings[index - 1] : undefined;
   const related = siblings
-    .filter((item) => item.id !== devotion.id && item.topic === devotion.topic)
+    .filter((item) => devotion.topic && item.id !== devotion.id && item.topic === devotion.topic)
     .slice(0, 2);
 
   return (
@@ -66,9 +66,11 @@ export default async function DevotionalPage({ params }: { params: Promise<{ id:
           <h1 className="mt-5 font-serif text-5xl leading-tight text-[#173b35] md:text-7xl">
             {devotion.title}
           </h1>
-          <p className="mx-auto mt-6 flex items-center justify-center gap-2 text-sm font-bold text-[#a47c24]">
-            <BookOpen size={16} /> {devotion.scripture_reference}
-          </p>
+          {devotion.scripture_reference && (
+            <p className="mx-auto mt-6 flex items-center justify-center gap-2 text-sm font-bold text-[#a47c24]">
+              <BookOpen size={16} /> {devotion.scripture_reference}
+            </p>
+          )}
           <div className="mx-auto mt-7 h-px w-16 bg-[#c9a95c]" />
         </header>
         <figure className="mt-10 overflow-hidden rounded-2xl border border-[#c9a95c]/30 bg-[#f7eee2]">

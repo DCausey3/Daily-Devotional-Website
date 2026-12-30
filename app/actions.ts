@@ -58,15 +58,19 @@ function isValidDevotional(input: DevotionalInput) {
   return (
     input.title.length > 0 &&
     input.title.length <= 160 &&
-    input.scripture_reference.length > 0 &&
     input.scripture_reference.length <= 120 &&
-    input.topic.length > 0 &&
     input.topic.length <= 80 &&
-    input.excerpt.length > 0 &&
     input.excerpt.length <= 500 &&
     input.body.length > 0 &&
     input.body.length <= 30000 &&
-    input.prayer.length <= 3000
+    input.prayer.length <= 3000 &&
+    input.photo_alt.length <= 200 &&
+    input.bible_translation.length <= 40 &&
+    input.before_read.length <= 1500 &&
+    input.take_with_you.length <= 1500 &&
+    input.reflection_question.length <= 1000 &&
+    input.passage_url.length <= 500 &&
+    (!input.passage_url || URL.canParse(input.passage_url))
   );
 }
 
@@ -80,6 +84,7 @@ async function sendConfirmationEmail(email: string, name: string, token: string,
   try {
     const { data, error } = await new Resend(apiKey).emails.send({
       from,
+      replyTo: process.env.RESEND_REPLY_TO,
       to: email,
       subject: "Confirm your devotional email subscription",
       html: `<p>Hello ${escapeHtml(name)},</p><p>Please confirm that you want to receive devotional emails.</p><p><a href="${confirmationUrl}">Confirm email subscription</a></p><p>If you did not request this, you can ignore this message.</p>`,
@@ -405,6 +410,9 @@ export async function publishDevotional(
     .from("devotionals")
     .insert({
       ...devotional,
+      scripture_reference: devotional.scripture_reference || null,
+      topic: devotional.topic || null,
+      excerpt: devotional.excerpt || null,
       prayer: devotional.prayer || null,
       photo_url: photoUrl,
       photo_alt: photoUrl ? devotional.photo_alt || null : null,
@@ -476,6 +484,7 @@ export async function sendTestDevotional(
   try {
     const { data, error } = await new Resend(apiKey).emails.send({
       from,
+      replyTo: process.env.RESEND_REPLY_TO,
       to: user.email,
       ...buildDevotionalEmail({ ...devotional, prayer: devotional.prayer || null }),
       tags: [{ name: "app", value: "daily_devotional_test" }],
@@ -755,6 +764,7 @@ export async function sendDevotional(_previous: FormState, formData: FormData): 
         try {
           const result = await resend.emails.send({
             from,
+            replyTo: process.env.RESEND_REPLY_TO,
             to: delivery.recipient_email,
             ...buildDevotionalEmail(devotional, preferencesUrl.toString(), mailingAddress),
             headers: {

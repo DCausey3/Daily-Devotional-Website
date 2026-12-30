@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 
 const fields = [
   ["title", "Title", 160, 1],
-  ["scripture_reference", "Scripture reference", 120, 1],
-  ["topic", "Topic", 80, 1],
-  ["excerpt", "Short summary", 500, 3],
+  ["scripture_reference", "Scripture reference (optional)", 120, 1],
+  ["topic", "Topic (optional)", 80, 1],
+  ["excerpt", "Short summary (optional)", 500, 3],
   ["body", "Devotional", 30000, 14],
   ["prayer", "Closing prayer (optional)", 3000, 3],
   ["bible_translation", "Bible translation", 40, 1],
@@ -37,7 +37,7 @@ export default async function EditDevotional({ params }: { params: Promise<{ id:
               name={name}
               rows={rows}
               maxLength={max}
-              required={name !== "prayer"}
+              required={name === "title" || name === "body"}
               defaultValue={data[name] ?? ""}
               className="field mt-2"
             />
